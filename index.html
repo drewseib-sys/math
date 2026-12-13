@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Math practice</title>
-<meta name="claude:search" content="A math practice app for addition and subtraction with numbers 1 to 10, played in rounds of 10 questions with a final score. Kids tap answers on a big on-screen number pad, with optional round timer and sound effects that can be switched on or off. Bright, chunky, phone-friendly design like a flashcard game. Also called math facts drills or arithmetic flashcards.">
+<meta name="claude:search" content="A kids' math practice app for addition and subtraction with numbers 1 to 10, played in rounds of 10 questions. A rocket flies from Earth to the moon as questions are answered, ten-frame dots help with counting, and each finished round earns a new dinosaur sticker for a sticker book. Optional timer with confetti for a record time, and sound effects. Like a math facts flashcard game for first grade.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1b2240);--card:light-dark(#fff,#273058);--ink:light-dark(#1b2240,#fff6d6);--blue:light-dark(#2453d6,#7ea2ff);--coral:#ff5a4e;--green:light-dark(#1a8a4e,#5ad68f);--key:light-dark(#eef2ff,#323d70);--okbg:light-dark(#d8f7e5,#1e4a35)}
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1b2240);--card:light-dark(#fff,#273058);--ink:light-dark(#1b2240,#fff6d6);--blue:light-dark(#2453d6,#7ea2ff);--coral:#ff5a4e;--green:light-dark(#1a8a4e,#5ad68f);--key:light-dark(#eef2ff,#323d70);--okbg:light-dark(#d8f7e5,#1e4a35);--space:#14183a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -24,82 +24,94 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </head>
 <body>
 <style>
-main{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;padding:12px 16px 16px}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+main{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
-.toggles{display:flex;gap:6px}
-.tog{min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.book{min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px}
+.book svg{width:30px;height:26px}
+.toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tog{min-height:44px;padding:0 8px;justify-content:center;border-radius:999px;background:var(--card);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
 .tog i{width:30px;height:18px;border-radius:9px;background:light-dark(#c9cfe4,#4a5590);position:relative;transition:background .2s}
 .tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
 .tog[aria-pressed=true] i{background:var(--blue)}
 .tog[aria-pressed=true] i::after{transform:translateX(12px)}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border-radius:16px;padding:5px}
-.modes button{min-height:44px;border-radius:12px;background:transparent;font-weight:700;font-size:17px}
+.modes button{min-height:42px;border-radius:12px;background:transparent;font-weight:700;font-size:17px}
 .modes button[aria-pressed=true]{background:var(--blue);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.stat{background:var(--card);border-radius:14px;padding:4px 8px;text-align:center;line-height:1.1}
-.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;opacity:.75}
-.stat.off{opacity:.4}
-.dots{display:flex;gap:5px;justify-content:center}
-.dots i{width:100%;max-width:28px;height:8px;border-radius:4px;background:light-dark(rgba(27,34,64,.18),rgba(255,255,255,.18))}
-.dots i.r{background:var(--green)}.dots i.w{background:var(--coral)}.dots i.c{background:var(--blue)}
 </style>
 <main>
 <header>
   <h1>Math practice</h1>
-  <div class="toggles">
-    <button class="tog" id="t-timer" aria-pressed="true"><i></i>Timer</button>
-    <button class="tog" id="t-sound" aria-pressed="true"><i></i>Sound</button>
-  </div>
+  <button class="book" id="openBook" aria-label="Sticker book"><span id="bookIcon"></span><span id="bookCount">0</span></button>
 </header>
+<div class="toggles">
+  <button class="tog" id="t-count" aria-pressed="true" aria-label="Counting dots"><i></i>Dots</button>
+  <button class="tog" id="t-timer" aria-pressed="true"><i></i>Timer</button>
+  <button class="tog" id="t-sound" aria-pressed="true"><i></i>Sound</button>
+</div>
 <div class="modes" role="group" aria-label="Problem type">
   <button data-m="add" aria-pressed="false">+ Add</button>
   <button data-m="sub" aria-pressed="false">− Subtract</button>
   <button data-m="mix" aria-pressed="true">Mix</button>
 </div>
-<div class="stats">
-  <div class="stat"><b id="qn">1/10</b><span>Question</span></div>
-  <div class="stat"><b id="score">0</b><span>Correct</span></div>
-  <div class="stat" id="timebox"><b id="time">0:00</b><span>Time</span></div>
-</div>
-<div class="dots" id="dots"></div>
 
 <style>
-.board{flex:1;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 12px;min-height:190px;position:relative;overflow:hidden;transition:background .2s}
-.prob{font-size:clamp(56px,17vw,84px);font-weight:800;line-height:1;display:flex;gap:.18em;align-items:center;white-space:nowrap}
+.space{position:relative;height:84px;border-radius:20px;overflow:hidden;color:#fff;background:
+radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 22% 75%,#fff,transparent),radial-gradient(1.5px 1.5px at 35% 20%,#fff,transparent),radial-gradient(1px 1px at 48% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 28%,#fff,transparent),radial-gradient(1px 1px at 66% 80%,#fff,transparent),radial-gradient(1.5px 1.5px at 74% 40%,#fff,transparent),radial-gradient(1px 1px at 30% 50%,#fff,transparent),radial-gradient(1px 1px at 52% 88%,#fff,transparent),var(--space)}
+.earth,.moon{position:absolute;top:50%;transform:translateY(-50%)}
+.earth{left:-18px;width:62px;height:62px}
+.moon{right:6px;width:54px;height:54px}
+.rocket{position:absolute;top:50%;width:62px;height:34px;left:calc(30px + var(--p,0) * (100% - 120px));transform:translateY(-30%);transition:left .7s cubic-bezier(.3,1.4,.5,1)}
+.rocket .flame{transform-origin:right center;animation:flick .15s infinite alternate}
+@keyframes flick{to{transform:scaleX(.6)}}
+.space.landed .rocket{animation:land .8s}
+@keyframes land{50%{transform:translateY(-70%) rotate(-12deg)}}
+.hud{position:absolute;top:4px;left:50px;right:66px;display:flex;justify-content:space-between;font-size:14px;font-weight:700;text-shadow:0 1px 2px #000}
+.hud b{font-variant-numeric:tabular-nums}
+.hud .off{opacity:.5}
+</style>
+<section class="space" id="space" aria-label="Rocket progress">
+  <svg class="earth" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#2f7de1"/><path d="M14 18c8-6 18-4 20 3s-6 8-4 14-8 10-14 6-10-16-2-23zM40 34c6-2 12 2 11 8s-8 9-12 6-4-12 1-14z" fill="#43c463"/></svg>
+  <svg class="moon" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#e9e6da"/><circle cx="20" cy="22" r="6" fill="#cfcabb"/><circle cx="38" cy="38" r="8" fill="#cfcabb"/><circle cx="40" cy="16" r="4" fill="#cfcabb"/><circle cx="18" cy="42" r="3" fill="#cfcabb"/></svg>
+  <svg class="rocket" id="rocket" viewBox="0 0 64 34" aria-hidden="true">
+    <path class="flame" d="M14 11 L0 17 L14 23 Z" fill="#ffb020"/><path class="flame" d="M14 14 L6 17 L14 20 Z" fill="#fff36b"/>
+    <path d="M18 6 L10 0 L24 6 Z M18 28 L10 34 L24 28 Z" fill="#ff5a4e"/>
+    <path d="M12 8 H44 Q60 10 64 17 Q60 24 44 26 H12 Z" fill="#f4f6ff"/>
+    <path d="M50 9.5 Q60 12 64 17 Q60 22 50 24.5 Z" fill="#ff5a4e"/>
+    <circle cx="36" cy="17" r="5.5" fill="#7ec8ff" stroke="#2453d6" stroke-width="2"/>
+  </svg>
+  <div class="hud"><span>Question <b id="qn">1/10</b> · <b id="score">0</b> right</span><span id="timewrap">⏱ <b id="time">0:00</b></span></div>
+</section>
+
+<style>
+.board{flex:1;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 10px;min-height:180px;transition:background .2s}
+.prob{font-size:clamp(52px,15vw,78px);font-weight:800;line-height:1;display:flex;gap:.18em;align-items:center;white-space:nowrap}
 .op{color:var(--coral)}
 .ans{min-width:1.4em;text-align:center;border-bottom:6px solid var(--blue);color:var(--blue)}
-.msg{margin-top:14px;font-size:22px;font-weight:700;min-height:1.4em;text-align:center}
+.msg{font-size:21px;font-weight:700;min-height:1.4em;text-align:center}
 .board.ok{background:var(--okbg)}.board.ok .msg{color:var(--green)}
 .board.no .msg{color:var(--coral)}
 .board.no .prob{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.end{position:absolute;inset:0;background:var(--card);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;text-align:center}
-.board.done .end{display:flex}
-.end h2{margin:0;font-size:30px;line-height:1.05}
-.big{font-size:72px;font-weight:800;line-height:1;color:var(--blue)}
-.end p{margin:0;font-size:18px}
-.end .new{color:var(--coral);font-weight:800}
-.again{margin-top:10px;min-height:52px;padding:0 28px;border-radius:16px;background:var(--coral);color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}
-.end.party .big{animation:pop .6s}
-@keyframes pop{40%{transform:scale(1.25)}}
+.count{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.count[hidden]{display:none}
+.tf{display:grid;grid-template-columns:repeat(5,22px);gap:4px;padding:4px;border-radius:8px;border:2px solid light-dark(#cfd6ee,#4a5590)}
+.tf i{width:22px;height:22px;border-radius:50%;border:2px dashed light-dark(#d9def0,#3d4880)}
+.tf i.a{background:var(--blue);border:0}
+.tf i.b{background:var(--coral);border:0}
+.tf i.x{background:var(--blue);border:0;opacity:.3;position:relative}
+.tf i.x::after{content:"";position:absolute;inset:-2px;background:linear-gradient(45deg,transparent 44%,var(--coral) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--coral) 44% 56%,transparent 56%)}
+.count .sym{font-size:26px;font-weight:800;color:var(--coral)}
 </style>
 <section class="board" id="board" aria-live="polite">
   <div class="prob"><span id="a"></span><span class="op" id="op"></span><span id="b"></span><span>=</span><span class="ans" id="ans"></span></div>
+  <div class="count" id="count" aria-hidden="true"></div>
   <div class="msg" id="msg">Tap your answer</div>
-  <div class="end" id="end">
-    <h2 id="endTitle">Round done!</h2>
-    <div class="big" id="final">0/10</div>
-    <p id="endTime"></p>
-    <p id="endBest"></p>
-    <button class="again" id="again">Play again</button>
-  </div>
 </section>
 
 <style>
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pad button{min-height:60px;border-radius:16px;background:var(--key);font-size:30px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pad button{min-height:56px;border-radius:16px;background:var(--key);font-size:30px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
 .pad .go{background:var(--blue);color:#fff;font-size:24px}
 .pad .del{font-size:24px}
@@ -107,17 +119,84 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 <div class="pad" id="pad"></div>
 </main>
 
+<style>
+.modal{position:fixed;inset:0;background:rgba(10,14,40,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.show{display:flex}
+.sheet{background:var(--card);border-radius:28px;padding:20px 18px;width:min(420px,100%);max-height:100%;overflow:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sheet h2{margin:0;font-size:32px;line-height:1.05}
+.big{font-size:60px;font-weight:800;line-height:1;color:var(--blue)}
+.sheet p{margin:0;font-size:18px}
+.new{color:var(--coral);font-weight:800;font-size:22px}
+.sticker{width:150px;height:150px;border-radius:50%;background:#fff;border:6px solid #fff;box-shadow:0 0 0 3px light-dark(#e3e6f2,#4a5590),0 8px 20px rgba(0,0,0,.2);display:grid;place-items:center;margin:8px 0 4px;animation:spin .9s cubic-bezier(.3,1.5,.5,1)}
+.sticker svg{width:86%}
+@keyframes spin{from{transform:scale(0) rotate(-200deg)}}
+.dname{font-weight:800;font-size:20px}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:52px;padding:0 22px;border-radius:16px;background:var(--coral);color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn.alt{background:var(--key);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;width:100%;margin-top:8px}
+.grid figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;line-height:1.2}
+.grid .s{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 3px light-dark(#e3e6f2,#4a5590)}
+.grid .s svg{width:86%}
+.empty{opacity:.7;margin:20px 0}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+</style>
+<div class="modal" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="sheet">
+    <h2 id="endTitle">You made it to the moon!</h2>
+    <div class="big" id="final">0/10</div>
+    <p id="endTime"></p>
+    <p id="endBest"></p>
+    <div class="sticker" id="newSticker"></div>
+    <p>New sticker!</p>
+    <div class="dname" id="dname"></div>
+    <div class="btns"><button class="btn" id="again">Play again</button><button class="btn alt" id="toBook">My stickers</button></div>
+  </div>
+</div>
+<div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+  <div class="sheet">
+    <h2 id="bookTitle">My dinosaur stickers</h2>
+    <div class="grid" id="grid"></div>
+    <div class="btns"><button class="btn" id="closeBook">Close</button></div>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const N=10;
-const st={mode:'mix',timer:true,sound:true,best:{},a:0,b:0,op:'+',typed:'',q:0,right:0,results:[],busy:false,start:0,elapsed:0,tick:null,done:false};
-try{const s=JSON.parse(localStorage.getItem('mp2')||'{}');for(const k of ['mode','timer','sound','best'])if(s[k]!==undefined)st[k]=s[k]}catch(e){}
-const save=()=>{try{localStorage.setItem('mp2',JSON.stringify({mode:st.mode,timer:st.timer,sound:st.sound,best:st.best}))}catch(e){}};
+const st={mode:'mix',timer:true,sound:true,count:true,best:{},stickers:0,a:0,b:0,op:'+',typed:'',q:0,right:0,busy:false,start:0,elapsed:0,tick:null,done:false,fullTimed:true};
+try{const s=JSON.parse(localStorage.getItem('mp2')||'{}');for(const k of ['mode','timer','sound','count','best','stickers'])if(s[k]!==undefined)st[k]=s[k]}catch(e){}
+const save=()=>{try{localStorage.setItem('mp2',JSON.stringify({mode:st.mode,timer:st.timer,sound:st.sound,count:st.count,best:st.best,stickers:st.stickers}))}catch(e){}};
 const rnd=()=>1+Math.floor(Math.random()*10);
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-/* sounds, made with Web Audio — no files */
+/* ---------- dinosaurs ---------- */
+const COLORS=[['Green','#4caf50','#2e7d32'],['Orange','#ff8a3d','#c9531a'],['Blue','#4f8cff','#2552c4'],['Purple','#b06cff','#7a3ccc'],['Pink','#ff6b98','#cc3d68'],['Teal','#2ec4b6','#178a80'],['Yellow','#ffc93c','#cf9410'],['Red','#f2504b','#b02622']];
+const NAMES=['Rex','Dot','Ziggy','Pip','Bo','Chomp','Sunny','Rocky','Max','Leo','Tiny','Bubba','Spike','Coco','Zoom','Duke','Pebbles','Rumble','Fizz','Gus','Taco','Bolt','Mo','Scout'];
+const eye=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#fff"/><circle cx="${x+1}" cy="${y}" r="2.3" fill="#111"/>`;
+const leg=(x,y,h,f)=>`<rect x="${x}" y="${y}" width="9" height="${h}" rx="4" fill="${f}"/>`;
+const horn='#fff3d6';
+const SPECIES=[
+ ['T. rex',(c,d)=>`<path d="M6 58 Q28 46 46 46 L48 62 Q28 66 6 58Z" fill="${c}"/>${leg(50,62,26,d)}<ellipse cx="58" cy="55" rx="22" ry="16" fill="${c}"/>${leg(64,62,26,c)}<rect x="66" y="30" width="15" height="26" fill="${c}"/><rect x="66" y="16" width="42" height="24" rx="10" fill="${c}"/><rect x="72" y="35" width="32" height="11" rx="5" fill="${c}"/><path d="M76 40 H104" stroke="${d}" stroke-width="2.5"/><path d="M80 40 l2.5 3.5 2.5-3.5 2.5 3.5 2.5-3.5 2.5 3.5 2.5-3.5 2.5 3.5 2.5-3.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M76 52 q9 1 9 8" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>${eye(90,25)}<circle cx="104" cy="22" r="1.6" fill="${d}"/>`],
+ ['Long-neck',(c,d)=>`<path d="M4 72 Q24 58 40 58 L42 72Z" fill="${c}"/>${leg(38,66,24,d)}${leg(48,66,24,d)}<path d="M70 56 Q88 42 88 16 L100 16 Q102 50 80 68Z" fill="${c}"/><ellipse cx="58" cy="62" rx="27" ry="16" fill="${c}"/>${leg(64,66,24,c)}${leg(74,66,24,c)}<ellipse cx="100" cy="15" rx="13" ry="8.5" fill="${c}"/><path d="M104 19 q5 1 8-1" fill="none" stroke="${d}" stroke-width="2" stroke-linecap="round"/>${eye(101,12)}`],
+ ['Triceratops',(c,d)=>`<path d="M8 62 Q20 54 32 54 L32 68Z" fill="${c}"/>${leg(34,66,22,d)}${leg(44,66,22,d)}<ellipse cx="52" cy="60" rx="27" ry="18" fill="${c}"/>${leg(60,66,22,c)}${leg(70,66,22,c)}<circle cx="80" cy="46" r="19" fill="${d}"/><circle cx="80" cy="46" r="13" fill="${c}" opacity=".5"/><ellipse cx="92" cy="57" rx="16" ry="12" fill="${c}"/><path d="M86 48 L97 26 L94 49Z M95 50 L114 38 L101 53Z M104 58 L116 51 L108 62Z" fill="${horn}"/>${eye(89,53)}`],
+ ['Stegosaurus',(c,d)=>`<path d="M26 50 L33 31 L41 47Z M39 45 L48 22 L57 43Z M55 43 L64 22 L73 45Z M70 47 L78 31 L84 52Z" fill="${d}"/><path d="M4 60 Q20 52 32 52 L32 68Z" fill="${c}"/><path d="M9 58 L3 46 L14 56Z M17 56 L13 43 L22 55Z" fill="${horn}"/>${leg(36,66,22,d)}${leg(46,66,22,d)}<ellipse cx="56" cy="60" rx="29" ry="17" fill="${c}"/>${leg(64,66,22,c)}${leg(74,66,22,c)}<ellipse cx="83" cy="64" rx="9" ry="7" fill="${c}"/><ellipse cx="94" cy="67" rx="12" ry="8.5" fill="${c}"/>${eye(97,64)}`],
+ ['Ankylosaurus',(c,d)=>`<path d="M14 64 Q26 58 36 58 L36 70Z" fill="${c}"/><ellipse cx="11" cy="64" rx="9" ry="7" fill="${d}"/>${leg(38,66,20,d)}${leg(48,66,20,d)}<path d="M26 70 Q28 44 56 44 Q84 44 88 70Z" fill="${c}"/>${leg(64,66,20,c)}${leg(74,66,20,c)}${[[36,58],[46,52],[57,50],[68,52],[78,58],[44,63],[56,60],[68,63]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${d}"/>`).join('')}<ellipse cx="94" cy="66" rx="12" ry="9" fill="${c}"/>${eye(97,63)}`],
+ ['Pterodactyl',(c,d)=>`<path d="M56 50 L16 22 L38 58Z" fill="${d}"/><ellipse cx="58" cy="56" rx="19" ry="9" fill="${c}"/><path d="M50 62 l-4 12 M58 63 l-2 12" stroke="${d}" stroke-width="3" stroke-linecap="round"/><path d="M58 52 L96 18 L78 60Z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><path d="M76 40 L60 30 L80 36Z" fill="${d}"/><ellipse cx="80" cy="44" rx="10" ry="8" fill="${c}"/><path d="M86 41 L112 46 L86 49Z" fill="#ffb020"/>${eye(81,42)}`]
+];
+function dinoInfo(n){
+  const k=n%48,s=k%6,c=(Math.floor(k/6)+s*3)%8,spots=Math.floor(n/48)%2===1;
+  return {s,c,spots,label:`${NAMES[n%NAMES.length]} the ${COLORS[c][0]} ${SPECIES[s][0]}`};
+}
+function dinoSVG(n){
+  const {s,c,spots}=dinoInfo(n),[,fill,dark]=COLORS[c];
+  const sp=spots?[[50,58],[60,64],[44,66],[66,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" opacity=".45"/>`).join(''):'';
+  return `<svg viewBox="0 0 120 96" aria-hidden="true">${SPECIES[s][1](fill,dark)}${sp}</svg>`;
+}
+
+/* ---------- sounds (Web Audio, no files) ---------- */
 let ac=null;
 function tone(freq,at,dur,type='sine',vol=.18){
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
@@ -134,18 +213,37 @@ function sfx(kind){
     if(kind==='ok'){tone(660,0,.12);tone(880,.1,.12);tone(1320,.2,.22)}
     if(kind==='no'){tone(220,0,.18,'square',.08);tone(160,.15,.25,'square',.08)}
     if(kind==='end')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.2,'triangle',.15));
+    if(kind==='record')[784,988,1175,1568,1175,1568,2093].forEach((f,i)=>tone(f,.75+i*.09,.18,'square',.07));
   }catch(e){}
 }
 
+/* ---------- confetti ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const w=cv.width=innerWidth*devicePixelRatio,h=cv.height=innerHeight*devicePixelRatio;
+  const cols=['#ff5a4e','#ffd84d','#2453d6','#43c463','#b06cff','#2ec4b6','#ff6b98'];
+  parts=Array.from({length:180},()=>({x:w*(.2+Math.random()*.6),y:h*.35,vx:(Math.random()-.5)*w*.03,vy:-(Math.random()*h*.03+h*.01),r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:(6+Math.random()*7)*devicePixelRatio,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();cancelAnimationFrame(raf);
+  const step=t=>{
+    cx.clearRect(0,0,w,h);
+    for(const p of parts){p.vy+=h*.0009;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+    if(t-t0<4000)raf=requestAnimationFrame(step);else cx.clearRect(0,0,w,h);
+  };
+  raf=requestAnimationFrame(step);
+}
+
+/* ---------- game ---------- */
 const keys=['1','2','3','4','5','6','7','8','9','⌫','0','Check'];
 $('pad').innerHTML=keys.map(k=>`<button data-k="${k}" class="${k==='Check'?'go':k==='⌫'?'del':''}" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('');
+$('bookIcon').innerHTML=dinoSVG(0);
 
 function startTimer(){stopTimer();st.start=Date.now()-st.elapsed;st.tick=setInterval(()=>{st.elapsed=Date.now()-st.start;$('time').textContent=fmt(st.elapsed)},250)}
 function stopTimer(){clearInterval(st.tick);st.tick=null}
 
 function newRound(){
-  Object.assign(st,{q:0,right:0,results:[],elapsed:0,done:false,fullTimed:st.timer});
-  $('board').className='board';$('end').classList.remove('party');
+  Object.assign(st,{q:0,right:0,elapsed:0,done:false,fullTimed:st.timer});
+  $('endModal').classList.remove('show');$('space').classList.remove('landed');
   if(st.timer)startTimer();else stopTimer();
   next();
 }
@@ -160,25 +258,34 @@ function next(){
   last=a+op+b;Object.assign(st,{a,b,op,typed:'',busy:false});
   $('board').className='board';$('msg').textContent='Tap your answer';draw();
 }
+const frame=cls=>`<div class="tf">${cls.map(c=>`<i class="${c}"></i>`).join('')}</div>`;
+function drawCount(){
+  const el=$('count');el.hidden=!st.count;if(!st.count)return;
+  const fill=(n,c)=>Array.from({length:10},(_,i)=>i<n?c:'');
+  el.innerHTML=st.op==='+'
+    ?frame(fill(st.a,'a'))+'<span class="sym">+</span>'+frame(fill(st.b,'b'))
+    :frame(Array.from({length:10},(_,i)=>i<st.a-st.b?'a':i<st.a?'x':''));
+}
 function draw(){
   $('a').textContent=st.a;$('b').textContent=st.b;$('op').textContent=st.op;
   $('ans').textContent=st.typed||'?';
   $('qn').textContent=Math.min(st.q+1,N)+'/'+N;$('score').textContent=st.right;
-  $('time').textContent=st.timer?fmt(st.elapsed):'Off';
-  $('timebox').classList.toggle('off',!st.timer);
-  $('dots').innerHTML=Array.from({length:N},(_,i)=>`<i class="${st.results[i]===true?'r':st.results[i]===false?'w':i===st.q&&!st.done?'c':''}"></i>`).join('');
+  $('time').textContent=st.timer?fmt(st.elapsed):'off';
+  $('timewrap').classList.toggle('off',!st.timer);
+  $('space').style.setProperty('--p',st.q/N);
+  $('bookCount').textContent=st.stickers;
+  drawCount();
   document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===st.mode));
-  $('t-timer').setAttribute('aria-pressed',st.timer);$('t-sound').setAttribute('aria-pressed',st.sound);
+  $('t-timer').setAttribute('aria-pressed',st.timer);$('t-sound').setAttribute('aria-pressed',st.sound);$('t-count').setAttribute('aria-pressed',st.count);
 }
 function check(){
   if(!st.typed||st.busy)return;
   const want=st.op==='+'?st.a+st.b:st.a-st.b;
   st.busy=true;
   const ok=+st.typed===want;
-  st.results[st.q]=ok;
   if(ok){
     st.right++;sfx('ok');$('board').className='board ok';
-    $('msg').textContent=['Great job!','Yes!','You got it!','Awesome!','Nice!'][Math.floor(Math.random()*5)];
+    $('msg').textContent=['Great job!','Yes!','You got it!','Awesome!','Blast off!'][Math.floor(Math.random()*5)];
   }else{
     sfx('no');$('board').className='board no';
     $('msg').textContent=`Oops — ${st.a} ${st.op} ${st.b} is ${want}`;
@@ -190,18 +297,21 @@ function check(){
 function finish(){
   st.done=true;stopTimer();
   if(st.timer)st.elapsed=Date.now()-st.start;
-  const key=st.mode;let note='';
+  $('space').classList.add('landed');
+  const key=st.mode;let record=false,note='';
   if(st.timer&&st.fullTimed&&st.right===N){
     const prev=st.best[key];
-    if(!prev||st.elapsed<prev){st.best[key]=st.elapsed;save();note=prev?'New best time!':'First perfect round!'}
+    if(!prev||st.elapsed<prev){st.best[key]=st.elapsed;record=true;note=prev?'New record time!':'First perfect round!'}
   }
+  const n=st.stickers;st.stickers++;save();
   $('final').textContent=st.right+'/'+N;
-  $('endTitle').textContent=st.right===N?'Perfect round!':st.right>=8?'Great work!':st.right>=5?'Good try!':'Keep practicing!';
+  $('endTitle').textContent=st.right===N?'Perfect! You reached the moon!':st.right>=7?'Great work, astronaut!':'You made it to the moon!';
   $('endTime').textContent=st.timer?'Time: '+fmt(st.elapsed):'';
   const b=st.best[key];
-  $('endBest').innerHTML=note?`<span class="new">${note}</span>`:(st.timer&&b?`Best perfect time (${({add:'Add',sub:'Subtract',mix:'Mix'})[key]}): ${fmt(b)}`:'');
-  $('board').className='board done';$('end').classList.add('party');
-  sfx('end');draw();
+  $('endBest').innerHTML=note?`<span class="new">${note}</span>`:(st.timer&&b?`Record (${({add:'Add',sub:'Subtract',mix:'Mix'})[key]}): ${fmt(b)}`:'');
+  $('newSticker').innerHTML=dinoSVG(n);$('dname').textContent=dinoInfo(n).label;
+  draw();
+  setTimeout(()=>{$('endModal').classList.add('show');sfx('end');if(record){sfx('record');setTimeout(confetti,500)}},900);
 }
 function press(k){
   if(st.busy||st.done)return;
@@ -211,16 +321,23 @@ function press(k){
   else if(st.typed.length<2)st.typed+=k;
   $('board').className='board';draw();
 }
+function openBook(){
+  $('grid').innerHTML=st.stickers?Array.from({length:st.stickers},(_,i)=>`<figure><div class="s">${dinoSVG(i)}</div><figcaption>${dinoInfo(i).label}</figcaption></figure>`).reverse().join(''):'<p class="empty">Finish a round to get your first dinosaur!</p>';
+  $('bookModal').classList.add('show');
+}
 $('pad').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k)press(k)});
 document.querySelector('.modes').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m&&m!==st.mode){st.mode=m;save();newRound()}});
-$('t-timer').addEventListener('click',()=>{
-  st.timer=!st.timer;save();st.fullTimed=false;
-  if(st.timer&&!st.done){st.elapsed=0;startTimer()}else stopTimer();
-  draw();
-});
+$('t-timer').addEventListener('click',()=>{st.timer=!st.timer;save();st.fullTimed=false;if(st.timer&&!st.done){st.elapsed=0;startTimer()}else stopTimer();draw()});
 $('t-sound').addEventListener('click',()=>{st.sound=!st.sound;save();draw();sfx('tap')});
+$('t-count').addEventListener('click',()=>{st.count=!st.count;save();draw();sfx('tap')});
 $('again').addEventListener('click',()=>{sfx('tap');newRound()});
-document.addEventListener('keydown',e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')st.done?newRound():press('Check')});
+$('toBook').addEventListener('click',()=>{sfx('tap');openBook()});
+$('openBook').addEventListener('click',()=>{sfx('tap');openBook()});
+$('closeBook').addEventListener('click',()=>{sfx('tap');$('bookModal').classList.remove('show')});
+document.addEventListener('keydown',e=>{
+  if($('bookModal').classList.contains('show')){if(e.key==='Escape'||e.key==='Enter')$('bookModal').classList.remove('show');return}
+  if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter')st.done?newRound():press('Check');
+});
 newRound();
 }
 </script>
