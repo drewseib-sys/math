@@ -45,7 +45,7 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
   <button class="book" id="openBook" aria-label="Sticker book"><span id="bookIcon"></span><span id="bookCount">0</span></button>
 </header>
 <div class="toggles">
-  <button class="tog" id="t-count" aria-pressed="true" aria-label="Counting dots"><i></i>Tens Frame</button>
+  <button class="tog" id="t-count" aria-pressed="true" aria-label="Counting dots"><i></i>Dots</button>
   <button class="tog" id="t-timer" aria-pressed="true"><i></i>Timer</button>
   <button class="tog" id="t-sound" aria-pressed="true"><i></i>Sound</button>
 </div>
@@ -95,12 +95,18 @@ radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .count{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .count[hidden]{display:none}
-.tf{display:grid;grid-template-columns:repeat(5,22px);gap:4px;padding:4px;border-radius:8px;border:2px solid light-dark(#cfd6ee,#4a5590)}
-.tf i{width:22px;height:22px;border-radius:50%;border:2px dashed light-dark(#d9def0,#3d4880)}
+.tf{--d:clamp(20px,6.3vw,30px);display:grid;grid-template-columns:repeat(5,var(--d));gap:4px;padding:4px;border-radius:8px;border:2px solid light-dark(#cfd6ee,#4a5590)}
+.tf i{width:var(--d);height:var(--d);border-radius:50%;border:2px dashed light-dark(#d9def0,#3d4880)}
+.tf i[data-f],.tf i[data-x]{cursor:pointer;transition:transform .1s}
+.tf i[data-f]:active,.tf i[data-x]:active{transform:scale(.85)}
+.tf i.pop{animation:pop2 .35s}
+@keyframes pop2{from{transform:scale(0)}60%{transform:scale(1.25)}}
+.tf.full{animation:shake .3s}
+.hint{width:100%;text-align:center;font-size:14px;opacity:.7;margin-top:-4px}
 .tf i.a{background:var(--blue);border:0}
 .tf i.b{background:var(--coral);border:0}
-.tf i.x{background:var(--blue);border:0;opacity:.3;position:relative}
-.tf i.x::after{content:"";position:absolute;inset:-2px;background:linear-gradient(45deg,transparent 44%,var(--coral) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--coral) 44% 56%,transparent 56%)}
+.tf i.x{background:light-dark(#c5d3f7,#3a4a8a);border:0;position:relative}
+.tf i.x::after{content:"";position:absolute;inset:-2px;background:linear-gradient(45deg,transparent 40%,var(--coral) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,var(--coral) 40% 60%,transparent 60%)}
 .count .sym{font-size:26px;font-weight:800;color:var(--coral)}
 </style>
 <section class="board" id="board" aria-live="polite">
@@ -255,16 +261,29 @@ function next(){
     a=rnd();b=rnd();
     if(op==='−'&&b>a)[a,b]=[b,a];
   }while(a+op+b===last);
-  last=a+op+b;Object.assign(st,{a,b,op,typed:'',busy:false});
+  last=a+op+b;Object.assign(st,{a,b,op,typed:'',busy:false,L:Array(a).fill('a'),R:Array(b).fill('b'),moved:null,X:Array(a).fill(false)});
   $('board').className='board';$('msg').textContent='Tap your answer';draw();
 }
 const frame=cls=>`<div class="tf">${cls.map(c=>`<i class="${c}"></i>`).join('')}</div>`;
 function drawCount(){
   const el=$('count');el.hidden=!st.count;if(!st.count)return;
   const fill=(n,c)=>Array.from({length:10},(_,i)=>i<n?c:'');
-  el.innerHTML=st.op==='+'
-    ?frame(fill(st.a,'a'))+'<span class="sym">+</span>'+frame(fill(st.b,'b'))
-    :frame(Array.from({length:10},(_,i)=>i<st.a-st.b?'a':i<st.a?'x':''));
+  if(st.op!=='+'){
+    el.innerHTML=`<div class="tf">${Array.from({length:10},(_,i)=>i<st.a?`<i class="${st.X[i]?'x':'a'}" data-x="${i}" role="button" aria-label="${st.X[i]?'Put dot back':'Cross off dot'}"></i>`:'<i></i>').join('')}</div><div class="hint">Tap ${st.b} dot${st.b===1?'':'s'} to take ${st.b===1?'it':'them'} away</div>`;
+    return;
+  }
+  const tapFrame=f=>`<div class="tf" data-frame="${f}">${Array.from({length:10},(_,i)=>{
+    const c=st[f][i];if(!c)return '<i></i>';
+    const pop=st.moved&&st.moved.f===f&&st.moved.i===i?' pop':'';
+    return `<i class="${c}${pop}" data-f="${f}" data-i="${i}" role="button" aria-label="Move dot"></i>`;
+  }).join('')}</div>`;
+  el.innerHTML=tapFrame('L')+'<span class="sym">+</span>'+tapFrame('R')+'<div class="hint">Tap a dot to move it</div>';
+}
+function moveDot(f,i){
+  const other=f==='L'?'R':'L',from=st[f],to=st[other];
+  if(to.length>=10){const fr=document.querySelector(`.tf[data-frame="${other}"]`);if(fr){fr.classList.remove('full');void fr.offsetWidth;fr.classList.add('full')}return}
+  const [c]=from.splice(i,1);to.push(c);st.moved={f:other,i:to.length-1};
+  sfx('tap');drawCount();st.moved=null;
 }
 function draw(){
   $('a').textContent=st.a;$('b').textContent=st.b;$('op').textContent=st.op;
@@ -325,6 +344,11 @@ function openBook(){
   $('grid').innerHTML=st.stickers?Array.from({length:st.stickers},(_,i)=>`<figure><div class="s">${dinoSVG(i)}</div><figcaption>${dinoInfo(i).label}</figcaption></figure>`).reverse().join(''):'<p class="empty">Finish a round to get your first dinosaur!</p>';
   $('bookModal').classList.add('show');
 }
+$('count').addEventListener('click',e=>{
+  if(st.done)return;
+  const d=e.target.closest('i[data-f]');if(d)return moveDot(d.dataset.f,+d.dataset.i);
+  const x=e.target.closest('i[data-x]');if(x){const i=+x.dataset.x;st.X[i]=!st.X[i];sfx('tap');drawCount()}
+});
 $('pad').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k)press(k)});
 document.querySelector('.modes').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m&&m!==st.mode){st.mode=m;save();newRound()}});
 $('t-timer').addEventListener('click',()=>{st.timer=!st.timer;save();st.fullTimed=false;if(st.timer&&!st.done){st.elapsed=0;startTimer()}else stopTimer();draw()});
